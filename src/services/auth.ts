@@ -169,8 +169,14 @@ export const loginWithSpotifyClick = async () => {
   await redirectToSpotifyAuthorize();
 };
 
+export const enterSandbox = () => authState.setToken("mock_token");
+
+export const isSandbox = () => token() === "mock_token";
+
 export const logoutClick = () => {
-  localStorage.clear();
+  localStorage.removeItem(ACCESS_TOKEN_KEY);
+  localStorage.removeItem(REFRESH_TOKEN_KEY);
+  localStorage.removeItem(EXPIRY_KEY);
   authState.setToken(null);
   window.location.href = "/";
 };

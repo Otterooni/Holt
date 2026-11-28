@@ -1,65 +1,165 @@
-import { Show } from "solid-js";
+import { Show, createSignal, onCleanup, onMount } from "solid-js";
+import {
+  faArrowRightFromBracket,
+  faMagnifyingGlass,
+  faMusic,
+  faXmark,
+} from "@fortawesome/free-solid-svg-icons";
 import Button from "./Button";
-import { logoutClick, authState } from "../services/auth";
-import { getUserDisplayName, getUserProfileImage } from "../services/api";
+import { FaIcon } from "./FaIcon";
+import { authState, isSandbox, logoutClick } from "../services/auth";
+import { resetSandbox } from "../services/api";
 import { searchQuery, setSearchQuery } from "../services/search";
-
-const SearchBox = () => (
-  <input
-    type="search"
-    placeholder="Search liked songs..."
-    value={searchQuery()}
-    onInput={(event) => setSearchQuery(event.currentTarget.value)}
-    class="w-full rounded-lg border border-highlight-med bg-overlay px-3 py-1.5 text-sm text-text placeholder-muted transition-colors focus:border-pine focus:outline-none"
-  />
-);
+import { registerSearchInput } from "../services/ui";
 
 export const Header = () => {
+  const [focused, setFocused] = createSignal(false);
+  const [aboutOpen, setAboutOpen] = createSignal(false);
+  const hintVisible = () => !focused() && searchQuery() === "";
+
+  onMount(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && aboutOpen()) setAboutOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    onCleanup(() => document.removeEventListener("keydown", onKey));
+  });
+
   return (
     <Show when={authState.isLoggedIn()}>
-      <header class="sticky top-0 z-40 w-full border-b border-overlay/40 bg-surface/80 px-6 py-3 shadow-sm backdrop-blur-md">
-        <div class="flex items-center justify-between gap-6">
-          <span class="shrink-0 text-base font-bold tracking-tight text-text">
-            Holt
-          </span>
-
-          <div class="hidden max-w-md flex-1 md:flex">
-            <SearchBox />
-          </div>
-
-          <div class="flex shrink-0 items-center gap-4">
-            <div class="flex items-center gap-3 rounded-full border border-highlight-med/30 bg-overlay/50 px-3 py-1">
-              <Show
-                when={getUserProfileImage()}
-                fallback={
-                  <div class="flex size-7 items-center justify-center rounded-full bg-highlight-high text-xs font-bold text-subtle">
-                    {getUserDisplayName()?.charAt(0) || "U"}
-                  </div>
-                }
-              >
-                <img
-                  src={getUserProfileImage()}
-                  alt="Profile"
-                  class="size-7 rounded-full border border-highlight-med object-cover shadow-inner"
-                />
-              </Show>
-              <span class="hidden pr-1 text-sm font-semibold text-text sm:inline-block">
-                {getUserDisplayName() || "Guest"}
+      <header class="shrink-0 border-b border-border bg-surface">
+        <div class="mx-auto flex w-full max-w-workbench flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 md:grid md:h-16 md:grid-cols-3 md:gap-4 md:py-0">
+          <div class="flex min-w-0 items-center gap-3 md:justify-self-start">
+            <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-ink">
+              <FaIcon icon={faMusic} class="size-4" />
+            </span>
+            <div class="flex min-w-0 flex-col">
+              <span class="font-mono text-base/tight font-bold tracking-tight whitespace-nowrap text-text">
+                Holt
+                <Show when={isSandbox()}>
+                  <span class="ml-1.5 text-xs font-normal text-faint">
+                    (demo)
+                  </span>
+                </Show>
+              </span>
+              <span class="hidden truncate font-mono text-xs/normal text-faint sm:block">
+                Organize your liked songs, you gremlin
               </span>
             </div>
+          </div>
 
-            <Button
-              text="Logout"
-              onClick={logoutClick}
-              visible={authState.isLoggedIn()}
+          <div class="order-3 flex h-10 w-full min-w-0 basis-full items-center gap-2.5 rounded-lg border border-border bg-sunken px-3 transition-colors focus-within:border-accent md:order-0 md:max-w-lg md:basis-auto md:justify-self-center">
+            <FaIcon
+              icon={faMagnifyingGlass}
+              class="size-3.5 shrink-0 text-faint"
             />
+            <input
+              ref={(element) => registerSearchInput(element)}
+              type="search"
+              aria-label="Search liked songs"
+              placeholder="Search liked songs..."
+              value={searchQuery()}
+              onInput={(event) => setSearchQuery(event.currentTarget.value)}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              class="min-w-0 flex-1 bg-transparent font-mono text-xs text-text placeholder:text-faint focus:outline-none"
+            />
+            <Show when={hintVisible()}>
+              <kbd class="hidden shrink-0 rounded-sm border border-border bg-overlay px-1.5 py-0.5 font-mono text-xs/none text-faint sm:inline-block">
+                /
+              </kbd>
+            </Show>
+          </div>
+
+          <div class="ml-auto flex min-w-0 items-center justify-end gap-2 md:ml-0 md:justify-self-end">
+            <Show when={isSandbox()}>
+              <Button
+                text="Why demo?"
+                tone="quiet"
+                size="sm"
+                onClick={() => setAboutOpen(true)}
+              />
+              <Button
+                text="Reset"
+                tone="ghost"
+                size="sm"
+                title="Restore the demo library"
+                onClick={resetSandbox}
+              />
+            </Show>
+
+            <Show when={!isSandbox()}>
+              <Button
+                tone="quiet"
+                size="sm"
+                class="shrink-0"
+                title="Logout"
+                onClick={logoutClick}
+              >
+                <FaIcon icon={faArrowRightFromBracket} class="size-3.5" />
+              </Button>
+            </Show>
           </div>
         </div>
-
-        <div class="mt-3 md:hidden">
-          <SearchBox />
-        </div>
       </header>
+
+      <Show when={aboutOpen()}>
+        <div
+          class="fixed inset-0 z-50 flex items-center justify-center bg-sunken/70 p-4 backdrop-blur-xs"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setAboutOpen(false);
+          }}
+        >
+          <div class="w-full max-w-md animate-pop-in rounded-xl border border-border bg-surface p-5">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <p class="font-mono text-xs tracking-widest text-faint uppercase">
+                  About Holt
+                </p>
+                <h2 class="mt-1 text-base font-semibold text-text">
+                  Why this is permanently in demo mode
+                </h2>
+              </div>
+              <Button
+                tone="quiet"
+                size="sm"
+                title="Close"
+                onClick={() => setAboutOpen(false)}
+              >
+                <FaIcon icon={faXmark} class="size-3.5" />
+              </Button>
+            </div>
+
+            <div class="mt-3 flex flex-col gap-3 text-sm/relaxed text-muted">
+              <p>
+                Spotify locked public Web API access (Extended Quota Mode)
+                behind a registered business entity and 250,000+ monthly active
+                users, while capping indie apps in Development Mode at 5
+                manually allowlisted accounts.
+              </p>
+              <p>
+                Rather than greeting visitors with a broken Spotify login wall,
+                this hosted build runs permanently against a static library
+                snapshot with zero network calls. Drag tracks, stack-select with{" "}
+                <kbd class="rounded-sm border border-border bg-overlay px-1.5 py-0.5 font-mono text-xs text-text">
+                  Shift
+                </kbd>
+                , queue edits, apply them, or hit{" "}
+                <span class="font-medium text-text">Reset</span> anytime.
+              </p>
+            </div>
+
+            <div class="mt-5 flex justify-end">
+              <Button
+                text="Got it"
+                tone="primary"
+                size="md"
+                onClick={() => setAboutOpen(false)}
+              />
+            </div>
+          </div>
+        </div>
+      </Show>
     </Show>
   );
 };

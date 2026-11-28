@@ -9,6 +9,11 @@ import { Router, Route, useLocation } from "@solidjs/router";
 import { Login } from "./pages/Login";
 import { Show, onMount } from "solid-js";
 import type { JSX } from "solid-js";
+import { authState, enterSandbox } from "./services/auth";
+
+if (!authState.isLoggedIn() && window.location.pathname === "/") {
+  enterSandbox();
+}
 
 const Shell = (props: { children?: JSX.Element }) => {
   const location = useLocation();
@@ -29,17 +34,17 @@ const Shell = (props: { children?: JSX.Element }) => {
   });
 
   return (
-    <>
+    <div class="flex h-dvh flex-col overflow-hidden">
       <Header />
 
-      <main class="flex min-h-0 grow items-center justify-evenly">
+      <main class="flex min-h-0 grow flex-col overflow-hidden">
         {props.children}
       </main>
 
       <Show when={location.pathname === "/"}>
         <Footer />
       </Show>
-    </>
+    </div>
   );
 };
 

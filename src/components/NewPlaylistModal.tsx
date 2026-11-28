@@ -1,7 +1,9 @@
-import { createSignal, onMount, onCleanup, Show } from "solid-js";
+import { Show, createSignal, onCleanup, onMount } from "solid-js";
+import Button from "./Button";
 
 export const NewPlaylistModal = (props: {
   track?: { name: string } | null;
+  count?: number;
   onCancel: () => void;
   onCreate: (values: {
     name: string;
@@ -39,36 +41,50 @@ export const NewPlaylistModal = (props: {
         description: description().trim(),
         isPublic: isPublic(),
       });
-    } catch (err: any) {
-      setError(err?.message || "Could not create the playlist");
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not create the playlist",
+      );
       setBusy(false);
     }
   };
 
   return (
     <div
-      class="fixed inset-0 z-50 flex items-center justify-center bg-app-base/70 p-4 backdrop-blur-sm"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-sunken/70 p-4 backdrop-blur-xs"
       onClick={(event) => {
         if (event.target === event.currentTarget) props.onCancel();
       }}
     >
       <form
         onSubmit={submit}
-        class="w-full max-w-md rounded-2xl border border-overlay bg-surface p-6 shadow-2xl"
+        class="w-full max-w-md animate-pop-in rounded-xl border border-border bg-surface p-5"
       >
-        <h2 class="text-xl font-bold text-text">New playlist</h2>
-        <p class="mt-1 text-xs text-subtle">
+        <p class="font-mono text-xs tracking-widest text-faint uppercase">
+          New playlist
+        </p>
+        <h2 class="mt-1 text-base font-semibold text-text">
+          Name your playlist
+        </h2>
+        <p class="mt-1 text-sm text-faint">
           <Show
-            when={props.track}
-            fallback="Creates an empty playlist you can fill later."
+            when={(props.count ?? 0) > 1}
+            fallback={
+              <Show
+                when={props.track}
+                fallback="Creates an empty playlist you can fill later."
+              >
+                {(track) => `Starts with "${track().name}".`}
+              </Show>
+            }
           >
-            {(track) => `Starts with "${track().name}".`}
+            {`Starts with ${props.count} tracks.`}
           </Show>
         </p>
 
-        <div class="mt-5 flex flex-col gap-4">
+        <div class="mt-4 flex flex-col gap-3">
           <label class="flex flex-col gap-1.5">
-            <span class="text-xs font-semibold text-subtle">Name</span>
+            <span class="text-xs font-medium text-muted">Name</span>
             <input
               ref={input}
               type="text"
@@ -76,53 +92,52 @@ export const NewPlaylistModal = (props: {
               maxLength={100}
               value={name()}
               onInput={(event) => setName(event.currentTarget.value)}
-              class="rounded-lg border border-highlight-med bg-overlay px-3 py-2 text-sm text-text placeholder-muted focus:border-pine focus:outline-none"
               placeholder="Late night drive"
+              class="rounded-lg border border-border bg-sunken px-2.5 py-2 text-sm text-text placeholder:text-faint focus:border-accent focus:outline-none"
             />
           </label>
 
           <label class="flex flex-col gap-1.5">
-            <span class="text-xs font-semibold text-subtle">Description</span>
+            <span class="text-xs font-medium text-muted">Description</span>
             <textarea
               rows={2}
               maxLength={300}
               value={description()}
               onInput={(event) => setDescription(event.currentTarget.value)}
-              class="resize-none rounded-lg border border-highlight-med bg-overlay px-3 py-2 text-sm text-text placeholder-muted focus:border-pine focus:outline-none"
               placeholder="Optional"
+              class="resize-none rounded-lg border border-border bg-sunken px-2.5 py-2 text-sm text-text placeholder:text-faint focus:border-accent focus:outline-none"
             />
           </label>
 
-          <label class="flex cursor-pointer items-center gap-2 text-sm text-subtle">
+          <label class="flex cursor-pointer items-center gap-2 text-xs text-muted">
             <input
               type="checkbox"
               checked={isPublic()}
               onChange={(event) => setIsPublic(event.currentTarget.checked)}
-              class="size-4 accent-pine"
+              class="size-4 accent-accent"
             />
             Public playlist
           </label>
         </div>
 
         <Show when={error()}>
-          <p class="mt-4 text-xs text-love">{error()}</p>
+          <p class="mt-3 text-xs text-danger">{error()}</p>
         </Show>
 
-        <div class="mt-6 flex justify-end gap-3">
-          <button
-            type="button"
+        <div class="mt-5 flex justify-end gap-2">
+          <Button
+            text="Cancel"
+            tone="quiet"
+            size="md"
             onClick={props.onCancel}
-            class="rounded-full px-4 py-2 text-sm font-semibold text-subtle hover:text-text"
-          >
-            Cancel
-          </button>
-          <button
+          />
+          <Button
+            text={busy() ? "Creating…" : "Create playlist"}
+            tone="primary"
+            size="md"
             type="submit"
             disabled={busy() || !name().trim()}
-            class="rounded-full bg-pine px-5 py-2 text-sm font-semibold text-highlight-low shadow-md transition-all hover:bg-foam disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {busy() ? "Creating..." : "Create playlist"}
-          </button>
+          />
         </div>
       </form>
     </div>

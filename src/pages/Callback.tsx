@@ -23,9 +23,11 @@ export const Callback = () => {
   });
 
   return (
-    <div class="flex flex-col items-center justify-center gap-4">
-      <div class="size-12 animate-spin rounded-full border-4 border-pine border-t-transparent"></div>
-      <p class="font-medium text-subtle">Connecting to Spotify...</p>
+    <div class="flex grow flex-col items-center justify-center gap-3">
+      <div class="size-8 animate-spin rounded-full border-2 border-overlay border-t-accent" />
+      <p class="font-mono text-xs tracking-wider text-muted uppercase">
+        Connecting to Spotify
+      </p>
     </div>
   );
 };
