@@ -46,5 +46,8 @@ export interface PendingChange {
   playlistId?: string;
   trackUri?: string;
   undo: () => void;
-  run: () => Promise<void>;
+  /** Local state applied once this change's write lands; omit when queue-time state is final. */
+  commit?: () => void;
+  /** Network write for a kind that is not batched (create, rename). */
+  write?: () => Promise<void>;
 }

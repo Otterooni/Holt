@@ -45,11 +45,7 @@ export const removeFromLikedSongs = async (
     trackUri,
     undo: () =>
       setPendingRemovals((prev) => prev.filter((uri) => uri !== trackUri)),
-    run: async () => {
-      if (!isSandboxMode()) {
-        await api.delete(`me/library?uris=${encodeURIComponent(trackUri)}`);
-      }
-
+    commit: () => {
       setPendingRemovals((prev) => prev.filter((uri) => uri !== trackUri));
       setLikes((prev) => prev.filter((like) => like.track.uri !== trackUri));
     },
@@ -109,7 +105,7 @@ export const createPlaylist = async (
         return next;
       });
     },
-    run: async () => {
+    write: async () => {
       if (isSandboxMode()) return;
 
       // A staged playlist can be renamed before it is applied; the current name wins.
@@ -200,7 +196,7 @@ export const renamePlaylist = (
     artworkSeed: trimmed,
     playlistId: playlist.id,
     undo: () => swapName(trimmed, prevName),
-    run: async () => {
+    write: async () => {
       if (isSandboxMode() || playlist.id.startsWith("temp_")) return;
       await api.put(`playlists/${playlist.id}`, { json: { name: trimmed } });
     },
@@ -247,12 +243,7 @@ export const deletePlaylist = (playlist: Playlist): number | null => {
       });
       for (const uri of affectedUris) rememberMembership(uri, playlist.name);
     },
-    run: async () => {
-      if (isSandboxMode() || playlist.id.startsWith("temp_")) return;
-      await api.delete(
-        `me/library?uris=${encodeURIComponent(`spotify:playlist:${playlist.id}`)}`,
-      );
-    },
+
   });
 };
 
@@ -305,16 +296,7 @@ export const addTrackToPlaylist = async (
         };
       });
     },
-    run: async () => {
-      if (!isSandboxMode()) {
-        const targetId = createdPlaylistIds.get(playlistId) ?? playlistId;
-        await api
-          .post(`playlists/${targetId}/items`, {
-            json: { uris: [trackUri] },
-          })
-          .json();
-      }
-    },
+
   });
 };
 
@@ -385,13 +367,7 @@ export const removeTrackFromPlaylist = (
     playlistId: playlist.id,
     trackUri: track.uri,
     undo: restage,
-    run: async () => {
-      if (!isSandboxMode()) {
-        const targetId = createdPlaylistIds.get(playlist.id) ?? playlist.id;
-        await api.delete(`playlists/${targetId}/items`, {
-          json: { items: [{ uri: track.uri }] },
-        });
-      }
+    commit: () => {
       unstageCache();
     },
   });
