@@ -132,9 +132,17 @@ const NewPlaylistRow = () => {
           {droppable.isActiveDroppable ? "Drop to create it" : "New playlist"}
         </span>
         <span class="font-mono text-xs text-faint">
-          {droppable.isActiveDroppable && dragging()
-            ? `Starts with ${dragStack().length} track${dragStack().length === 1 ? "" : "s"}`
-            : "Drop tracks here, or click"}
+          <Show
+            when={droppable.isActiveDroppable && dragging()}
+            fallback={
+              <>
+                <span class="md:hidden">Tap to create a playlist</span>
+                <span class="hidden md:inline">Drop tracks here, or click</span>
+              </>
+            }
+          >
+            {`Starts with ${dragStack().length} track${dragStack().length === 1 ? "" : "s"}`}
+          </Show>
         </span>
       </span>
     </button>
@@ -151,7 +159,7 @@ const TrashTarget = () => {
   return (
     <div
       ref={droppable}
-      class="flex shrink-0 items-center gap-3 border-t border-border px-3 py-2.5 transition-colors select-none"
+      class="hidden shrink-0 items-center gap-3 border-t border-border px-3 py-2.5 transition-colors select-none md:flex"
       classList={{
         "bg-danger/10 ring-1 ring-danger ring-inset":
           droppable.isActiveDroppable,

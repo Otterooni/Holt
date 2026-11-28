@@ -63,15 +63,22 @@ export const TrackRow = (props: { like: LikedTrack }) => {
 
   return (
     <div
-      ref={(element) => draggable(element, () => ({ skipTransform: true }))}
+      ref={(element) => {
+        element.addEventListener("pointerdown", (event) => {
+          if (event.pointerType === "touch" || window.innerWidth < 768) {
+            event.stopImmediatePropagation();
+          }
+        });
+        draggable(element, () => ({ skipTransform: true }));
+      }}
       onClick={(event) => selectRow(event, uri)}
-      class="group relative flex cursor-grab touch-none items-center gap-3 border-b border-border/40 px-3 py-2 transition-colors select-none last:border-0 hover:bg-overlay/40 active:cursor-grabbing"
+      class="group relative flex touch-pan-y items-center gap-3 border-b border-border/40 px-3 py-2 transition-colors select-none last:border-0 hover:bg-overlay/40 md:cursor-grab md:touch-none md:active:cursor-grabbing"
       classList={{
         "bg-accent/10": isSelected(uri),
         "ring-1 ring-accent/25 ring-inset": isSelected(uri),
       }}
     >
-      <span class="w-3 shrink-0 text-faint opacity-0 transition-opacity group-hover:opacity-100">
+      <span class="hidden w-3 shrink-0 text-faint opacity-0 transition-opacity group-hover:opacity-100 md:inline-flex">
         <FaIcon icon={faGripVertical} class="size-3.5" />
       </span>
 

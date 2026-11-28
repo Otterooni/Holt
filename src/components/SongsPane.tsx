@@ -43,7 +43,7 @@ const LoginEasterEggRow = () => {
       onClick={openLogin}
       class="group flex w-full cursor-pointer items-center gap-3 border-b border-border/40 px-3 py-2 text-left transition-colors select-none last:border-0 hover:bg-overlay/40"
     >
-      <span class="w-3 shrink-0" />
+      <span class="hidden w-3 shrink-0 md:inline-flex" />
 
       <span class="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-overlay text-accent transition-colors group-hover:border-accent/50">
         <FaIcon icon={faSpotify} class="size-4" />
@@ -84,13 +84,13 @@ const LoginEasterEggRow = () => {
 
 export const SongsPane = () => (
   <div class="flex min-h-0 min-w-0 flex-1 flex-col md:gap-2">
-    <div class="flex h-8 shrink-0 items-center gap-2.5 px-3 md:px-1">
+    <div class="flex h-8 shrink-0 items-center gap-1.5 px-3 sm:gap-2.5 md:px-1">
       <h2 class="font-mono text-xs font-bold tracking-wider whitespace-nowrap text-text uppercase">
         Liked Songs
       </h2>
       <span class="font-mono text-xs text-faint">{getLikes().length}</span>
 
-      <div class="ml-auto flex items-center gap-1">
+      <div class="ml-auto flex items-center gap-0.5 sm:gap-1">
         <For each={FILTERS}>
           {(item) => (
             <button
@@ -103,7 +103,7 @@ export const SongsPane = () => (
                     ? `${queuedCount()} queued`
                     : undefined
               }
-              class="rounded-md px-2.5 py-1 font-sans text-xs whitespace-nowrap transition-colors"
+              class="rounded-md px-2 py-1 font-sans text-xs whitespace-nowrap transition-colors sm:px-2.5"
               classList={{
                 "bg-overlay font-semibold text-text":
                   activeFilter() === item.value,
@@ -127,7 +127,7 @@ export const SongsPane = () => (
     <section class="flex min-h-0 flex-1 flex-col overflow-hidden border-border bg-surface md:rounded-xl md:border">
       <Show when={activeFilter() !== "queued"} fallback={<StagedChanges />}>
         <div class="hidden h-9 shrink-0 items-center gap-3 border-b border-border bg-overlay/35 px-3 font-mono text-xs tracking-wider text-faint uppercase lg:flex">
-          <span class="w-3 shrink-0" />
+          <span class="hidden w-3 shrink-0 md:inline-flex" />
           <span class="w-10 shrink-0" />
           <span class="min-w-0 flex-1">Track</span>
           <span class="w-44 shrink-0 xl:w-52">Album</span>
@@ -177,9 +177,14 @@ export const SongsPane = () => (
         <Show
           when={selected().length > 0}
           fallback={
-            <span class="truncate">
-              Shift+Click to multi-select · Drag onto a playlist
-            </span>
+            <>
+              <span class="truncate md:hidden">
+                Tap + to add to a playlist · Tap cover to preview
+              </span>
+              <span class="hidden truncate md:inline">
+                Shift+Click to multi-select · Drag onto a playlist
+              </span>
+            </>
           }
         >
           <span class="text-accent">

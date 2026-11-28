@@ -166,8 +166,11 @@ export const PreviewPlayer = (props: {
       style={
         pos() ? { left: `${pos()!.x}px`, top: `${pos()!.y}px` } : undefined
       }
-      class="fixed z-40 w-84 animate-pop-in overflow-hidden rounded-xl border border-border bg-surface shadow-lg shadow-sunken/70"
-      classList={{ "bottom-15 left-4": !pos() }}
+      class="fixed z-40 animate-pop-in overflow-hidden rounded-xl border border-border bg-surface shadow-lg shadow-sunken/70 md:w-84"
+      classList={{
+        "inset-x-3 bottom-14 md:inset-x-auto md:bottom-15 md:left-4": !pos(),
+        "w-80": Boolean(pos()),
+      }}
     >
       <div
         onPointerDown={startDrag}

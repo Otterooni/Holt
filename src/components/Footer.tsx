@@ -55,7 +55,7 @@ export const Footer = () => {
             <FaIcon icon={faGithub} class="size-3.5" />
             <span class="hidden sm:inline">Source</span>
           </a>
-          <span class="truncate whitespace-nowrap">
+          <span class="hidden truncate whitespace-nowrap md:inline">
             / search · Ctrl+Z undo · Esc close
           </span>
         </div>

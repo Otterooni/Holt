@@ -18,8 +18,8 @@ import {
 const Divider = () => <span class="h-7 w-px bg-border" />;
 
 export const TelemetryStrip = () => (
-  <div class="flex shrink-0 flex-wrap items-center justify-between gap-4 border-b border-border bg-surface/60 px-4 py-3 md:rounded-xl md:border md:bg-surface md:px-4 md:py-3">
-    <div class="flex min-w-0 items-center gap-3.5">
+  <div class="flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-b border-border bg-surface/60 px-4 py-2.5 sm:gap-4 sm:py-3 md:rounded-xl md:border md:bg-surface md:px-4 md:py-3">
+    <div class="flex min-w-0 items-center gap-3 sm:gap-3.5">
       <Show
         when={getUserProfileImage()}
         fallback={
@@ -27,12 +27,12 @@ export const TelemetryStrip = () => (
             alt={getUserDisplayName() || "Profile"}
             kind="album"
             seed={getUserDisplayName()}
-            class="size-14 shrink-0 rounded-full border border-border"
+            class="size-10 shrink-0 rounded-full border border-border sm:size-14"
           />
         }
       >
         {(src) => (
-          <div class="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-overlay/60">
+          <div class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-overlay/60 sm:size-14">
             <img
               src={src()}
               alt={getUserDisplayName() || "Profile"}
@@ -42,7 +42,7 @@ export const TelemetryStrip = () => (
         )}
       </Show>
       <div class="flex min-w-0 flex-col gap-0.5">
-        <h1 class="truncate font-mono text-lg/tight font-bold text-text">
+        <h1 class="truncate font-mono text-base/tight font-bold text-text sm:text-lg/tight">
           {getUserDisplayName() || "Ru"}
         </h1>
         <p class="truncate font-mono text-xs text-faint">

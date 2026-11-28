@@ -110,7 +110,7 @@ export const PlaylistInspector = () => {
             if (event.target === event.currentTarget) closeInspector();
           }}
         >
-          <div class="flex max-h-3/4 w-full max-w-lg animate-pop-in flex-col overflow-hidden rounded-xl border border-border bg-surface">
+          <div class="flex max-h-5/6 w-full max-w-lg animate-pop-in flex-col overflow-hidden rounded-xl border border-border bg-surface md:max-h-3/4">
             <div class="flex shrink-0 items-center gap-3 border-b border-border bg-overlay/40 px-4 py-3">
               <Artwork
                 src={open().images?.[0]?.url}
@@ -184,14 +184,16 @@ export const PlaylistInspector = () => {
                   your liked songs
                 </p>
               </div>
-              <Button
-                tone="quiet"
-                size="sm"
-                title="Close"
-                onClick={closeInspector}
-              >
-                <FaIcon icon={faXmark} class="size-3.5" />
-              </Button>
+              <Show when={!renamingPlaylist()}>
+                <Button
+                  tone="quiet"
+                  size="sm"
+                  title="Close"
+                  onClick={closeInspector}
+                >
+                  <FaIcon icon={faXmark} class="size-3.5" />
+                </Button>
+              </Show>
             </div>
 
             <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-overlay/20 px-4 py-2">

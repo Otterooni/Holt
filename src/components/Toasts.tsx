@@ -2,7 +2,7 @@ import { For, Show } from "solid-js";
 import { dismissToast, toasts } from "../services/toasts";
 
 export const Toasts = () => (
-  <div class="pointer-events-none fixed right-3 bottom-14 z-30 flex w-80 flex-col gap-1.5">
+  <div class="pointer-events-none fixed inset-x-3 bottom-14 z-30 flex flex-col gap-1.5 sm:left-auto sm:w-80">
     <For each={toasts()}>
       {(toast) => (
         <div
