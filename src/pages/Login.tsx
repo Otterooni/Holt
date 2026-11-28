@@ -1,9 +1,17 @@
+import { useNavigate } from "@solidjs/router";
 import { faSpotify } from "@fortawesome/free-brands-svg-icons";
 import { Button } from "../components/Button";
 import { FaIcon } from "../components/FaIcon";
 import { enterSandbox, loginWithSpotifyClick } from "../services/auth";
 
 export const Login = () => {
+  const navigate = useNavigate();
+
+  const backToDemo = () => {
+    enterSandbox();
+    navigate("/");
+  };
+
   return (
     <section class="flex grow items-center justify-center overflow-y-auto p-6">
       <div class="flex w-full max-w-sm flex-col gap-5 rounded-xl border border-border bg-surface p-6">
@@ -32,7 +40,7 @@ export const Login = () => {
 
         <button
           type="button"
-          onClick={() => enterSandbox()}
+          onClick={backToDemo}
           class="rounded-md text-xs text-faint transition-colors hover:text-text"
         >
           Back to the demo

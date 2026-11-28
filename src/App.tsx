@@ -35,7 +35,9 @@ const Shell = (props: { children?: JSX.Element }) => {
 
   return (
     <div class="flex h-dvh flex-col overflow-hidden">
-      <Header />
+      <Show when={location.pathname === "/"}>
+        <Header />
+      </Show>
 
       <main class="flex min-h-0 grow flex-col overflow-hidden">
         {props.children}

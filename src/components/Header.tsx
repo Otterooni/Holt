@@ -135,23 +135,29 @@ export const Header = () => {
                 Spotify locked public Web API access (Extended Quota Mode)
                 behind a registered business entity and 250,000+ monthly active
                 users, while capping indie apps in Development Mode at 5
-                manually allowlisted accounts.
+                manually whitelisted accounts. Truly insane and completely
+                unnecessary, basically killing indie devs because god forbid
+                someone builds a weekend project without forming an LLC first.
               </p>
               <p>
-                Rather than greeting visitors with a broken Spotify login wall,
-                this hosted build runs permanently against a static library
-                snapshot with zero network calls. Drag tracks, stack-select with{" "}
-                <kbd class="rounded-sm border border-border bg-overlay px-1.5 py-0.5 font-mono text-xs text-text">
-                  Shift
-                </kbd>
-                , queue edits, apply them, or hit{" "}
-                <span class="font-medium text-text">Reset</span> anytime.
+                In the off chance you actually want to use this on your own
+                library, I have to manually add your email to a 5-person guest
+                list like it's a club. If you're a friend with a messy account,
+                hit me up and I'll throw you in (unless all 5 slots are already
+                claimed, then you're out of luck and have to fight someone for
+                theirs). Probably not worth the hassle, but who am I to tell you
+                how to live your life 🦦
+              </p>
+              <p>
+                Either way, you can still mess around with a snapshot of real
+                data right here. Nothing touches any real account, so go wild
+                with it and trash my playlists.
               </p>
             </div>
 
             <div class="mt-5 flex justify-end">
               <Button
-                text="Got it"
+                text="That's wild dawg"
                 tone="primary"
                 size="md"
                 onClick={() => setAboutOpen(false)}
