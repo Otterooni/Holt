@@ -249,7 +249,9 @@ export const deletePlaylist = (playlist: Playlist): number | null => {
     },
     run: async () => {
       if (isSandboxMode() || playlist.id.startsWith("temp_")) return;
-      await api.delete(`playlists/${playlist.id}/followers`);
+      await api.delete(
+        `me/library?uris=${encodeURIComponent(`spotify:playlist:${playlist.id}`)}`,
+      );
     },
   });
 };
@@ -307,7 +309,7 @@ export const addTrackToPlaylist = async (
       if (!isSandboxMode()) {
         const targetId = createdPlaylistIds.get(playlistId) ?? playlistId;
         await api
-          .post(`playlists/${targetId}/tracks`, {
+          .post(`playlists/${targetId}/items`, {
             json: { uris: [trackUri] },
           })
           .json();
@@ -386,8 +388,8 @@ export const removeTrackFromPlaylist = (
     run: async () => {
       if (!isSandboxMode()) {
         const targetId = createdPlaylistIds.get(playlist.id) ?? playlist.id;
-        await api.delete(`playlists/${targetId}/tracks`, {
-          json: { tracks: [{ uri: track.uri }] },
+        await api.delete(`playlists/${targetId}/items`, {
+          json: { items: [{ uri: track.uri }] },
         });
       }
       unstageCache();
