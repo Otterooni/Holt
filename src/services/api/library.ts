@@ -19,7 +19,13 @@ import {
   setPlaylists,
   setProfile,
 } from "./state";
-import type { LikedTrack, Playlist, PlaylistItemsPage, Profile } from "./types";
+import type {
+  LikedTrack,
+  Playlist,
+  PlaylistItemTrack,
+  PlaylistItemsPage,
+  Profile,
+} from "./types";
 
 export const fetchAndStoreProfile = async () => {
   if (rateLimited()) return;
@@ -100,6 +106,31 @@ export const fetchAndStoreLikes = async () => {
   setLikes(collected);
 };
 
+const ITEMS_FIELDS =
+  "items(item(id,uri,name,duration_ms,artists(name),album(name,images))),next";
+
+const toPlaylistTrack = (
+  item: PlaylistItemTrack | null | undefined,
+): SandboxTrack | null => {
+  if (!item?.uri) return null;
+
+  return {
+    id: item.id ?? item.uri,
+    uri: item.uri,
+    name: item.name ?? "",
+    artists: (item.artists ?? []).map((artist) => ({
+      name: artist?.name ?? "",
+    })),
+    album: {
+      name: item.album?.name ?? "",
+      images: (item.album?.images ?? []).map((image) => ({
+        url: image?.url ?? "",
+      })),
+    },
+    duration_ms: item.duration_ms ?? 0,
+  };
+};
+
 export const fetchPlaylistMembership = async () => {
   if (rateLimited()) return;
 
@@ -112,22 +143,30 @@ export const fetchPlaylistMembership = async () => {
   for (const playlist of playlists()) {
     try {
       const uris: string[] = [];
+      const tracks: SandboxTrack[] = [];
       let offset = 0;
 
       while (true) {
         const path = `playlists/${playlist.id}/items?offset=${offset}&limit=100`;
         const data = await api
-          .get(`${path}&fields=items(item(uri)),next`)
+          .get(`${path}&fields=${ITEMS_FIELDS}`)
           .json<PlaylistItemsPage>()
           .catch(() => api.get(path).json<PlaylistItemsPage>());
 
         for (const entry of data.items ?? []) {
-          const uri = entry?.item?.uri;
-          if (uri) uris.push(uri);
+          const track = toPlaylistTrack(entry?.item);
+          if (!track) continue;
+          uris.push(track.uri);
+          tracks.push(track);
         }
 
         if (!data.next) break;
         offset += 100;
+      }
+
+      // The items call already carries the tracks, so the inspector never refetches.
+      if (tracks.length > 0) {
+        setPlaylistTracks((prev) => ({ ...prev, [playlist.id]: tracks }));
       }
 
       setPlaylistMembership((prev) => {

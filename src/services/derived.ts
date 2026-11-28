@@ -4,9 +4,11 @@ import {
   getPlaylists,
   pendingChanges,
   playlistMembership,
+  playlistTracks,
 } from "./api";
 import { searchQuery } from "./search";
 import { activeFilter, type TrackFilter } from "./ui";
+import type { SandboxTrack } from "../data/sandboxSnapshot";
 
 export const FILTERS: { value: TrackFilter; label: string }[] = [
   { value: "all", label: "All" },
@@ -20,6 +22,7 @@ export const membershipOf = (uri: string) => {
 };
 
 export const {
+  libraryTracks,
   visibleLikes,
   filteredPendingChanges,
   likedUriSet,
@@ -62,17 +65,6 @@ export const {
     () => new Set(getLikes().map((like) => like.track.uri)),
   );
 
-  const sortedCount = createMemo(
-    () =>
-      getLikes().filter((like) => membershipOf(like.track.uri).length > 0)
-        .length,
-  );
-
-  const sortedPercent = createMemo(() => {
-    const total = getLikes().length;
-    return total === 0 ? 0 : (sortedCount() / total) * 100;
-  });
-
   const unsortedCount = createMemo(
     () =>
       getLikes().filter((like) => membershipOf(like.track.uri).length === 0)
@@ -81,9 +73,37 @@ export const {
 
   const queuedCount = createMemo(() => pendingChanges().length);
 
+  /** Every distinct track in the library: liked songs plus the contents of live playlists. */
+  const libraryTracks = createMemo(() => {
+    const byUri = new Map<string, SandboxTrack>();
+
+    for (const like of getLikes()) byUri.set(like.track.uri, like.track);
+
+    const livePlaylists = new Set(
+      getPlaylists().map((playlist) => playlist.id),
+    );
+    for (const [playlistId, tracks] of Object.entries(playlistTracks())) {
+      if (!livePlaylists.has(playlistId)) continue;
+      for (const track of tracks) {
+        if (track?.uri && !byUri.has(track.uri)) byUri.set(track.uri, track);
+      }
+    }
+
+    return [...byUri.values()];
+  });
+
+  const sortedCount = createMemo(() =>
+    Math.max(0, libraryTracks().length - unsortedCount()),
+  );
+
+  const sortedPercent = createMemo(() => {
+    const total = libraryTracks().length;
+    return total === 0 ? 100 : (sortedCount() / total) * 100;
+  });
+
   const totalRuntime = createMemo(() => {
-    const totalMs = getLikes().reduce(
-      (sum, like) => sum + (like.track.duration_ms || 0),
+    const totalMs = libraryTracks().reduce(
+      (sum, track) => sum + (track.duration_ms || 0),
       0,
     );
     const totalMin = Math.floor(totalMs / 60_000);
@@ -94,8 +114,8 @@ export const {
 
   const uniqueArtistCount = createMemo(() => {
     const names = new Set<string>();
-    for (const like of getLikes()) {
-      for (const artist of like.track.artists) {
+    for (const track of libraryTracks()) {
+      for (const artist of track.artists) {
         if (artist.name) names.add(artist.name);
       }
     }
@@ -104,8 +124,8 @@ export const {
 
   const topArtist = createMemo(() => {
     const counts = new Map<string, number>();
-    for (const like of getLikes()) {
-      const primary = like.track.artists[0]?.name;
+    for (const track of libraryTracks()) {
+      const primary = track.artists[0]?.name;
       if (!primary) continue;
       counts.set(primary, (counts.get(primary) ?? 0) + 1);
     }
@@ -144,6 +164,7 @@ export const {
   });
 
   return {
+    libraryTracks,
     visibleLikes,
     filteredPendingChanges,
     likedUriSet,

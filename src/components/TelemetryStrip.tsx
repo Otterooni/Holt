@@ -1,11 +1,8 @@
 import { Show } from "solid-js";
 import { Artwork } from "./Artwork";
+import { getUserDisplayName, getUserProfileImage } from "../services/api";
 import {
-  getLikes,
-  getUserDisplayName,
-  getUserProfileImage,
-} from "../services/api";
-import {
+  libraryTracks,
   oldestYear,
   sortedCount,
   sortedPercent,
@@ -95,7 +92,7 @@ export const TelemetryStrip = () => (
       <div class="flex items-center justify-between gap-2 font-mono text-xs">
         <span class="text-muted">
           <span class="font-bold text-text">{sortedCount()}</span> /{" "}
-          {getLikes().length} sorted
+          {libraryTracks().length} sorted
         </span>
         <span class="font-bold text-accent">
           {Math.round(sortedPercent())}%

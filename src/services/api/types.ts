@@ -23,8 +23,18 @@ export interface LikedTrack {
   track: SandboxTrack;
 }
 
+/** Partial shape of `playlist items` rows: the `fields` filter may omit anything, and unavailable tracks come back null. */
+export interface PlaylistItemTrack {
+  id?: string;
+  uri?: string;
+  name?: string;
+  duration_ms?: number;
+  artists?: { name?: string }[];
+  album?: { name?: string; images?: { url?: string }[] };
+}
+
 export interface PlaylistItemsPage {
-  items?: { item?: { uri?: string } }[];
+  items?: { item?: PlaylistItemTrack | null }[];
   next?: string | null;
 }
 
