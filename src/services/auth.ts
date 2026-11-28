@@ -63,13 +63,18 @@ const base64encode = (input: ArrayBuffer) => {
     .replace(/\//g, "_");
 };
 
+const getRedirectOrigin = () =>
+  (
+    import.meta.env.VITE_SPOTIFY_REDIRECT_URI || window.location.origin
+  ).replace(/\/+$/, "");
+
 // Request User Auth
 export const redirectToSpotifyAuthorize = async () => {
   const clientId = import.meta.env.VITE_SPOTIFY_CLIENT_ID;
-  const redirectUri = import.meta.env.VITE_SPOTIFY_REDIRECT_URI;
+  const redirectUri = getRedirectOrigin();
 
-  if (!clientId || !redirectUri) {
-    throw new Error("Missing Spotify credentials in environment variables.");
+  if (!clientId) {
+    throw new Error("Missing Spotify Client ID in environment variables.");
   }
 
   const codeVerifier = generateRandomString(64);
@@ -95,7 +100,7 @@ export const redirectToSpotifyAuthorize = async () => {
 
 export const getToken = async (code: string) => {
   const clientId = import.meta.env.VITE_SPOTIFY_CLIENT_ID;
-  const redirectUri = import.meta.env.VITE_SPOTIFY_REDIRECT_URI;
+  const redirectUri = getRedirectOrigin();
   const codeVerifier = localStorage.getItem("code_verifier");
 
   if (!codeVerifier) {

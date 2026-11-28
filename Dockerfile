@@ -3,6 +3,8 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
+ARG VITE_SPOTIFY_CLIENT_ID
+ARG VITE_SPOTIFY_REDIRECT_URI
 RUN npm run build
 
 FROM nginx:alpine

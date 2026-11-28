@@ -48,6 +48,9 @@ jobs:
         with:
           context: .
           push: true
+          build-args: |
+            VITE_SPOTIFY_CLIENT_ID=${{ vars.VITE_SPOTIFY_CLIENT_ID }}
+            VITE_SPOTIFY_REDIRECT_URI=${{ vars.VITE_SPOTIFY_REDIRECT_URI }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
