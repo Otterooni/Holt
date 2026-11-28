@@ -39,7 +39,7 @@ export const resolvePreviewUrl = async (
   if (previewCache.has(track.id)) return previewCache.get(track.id) ?? null;
 
   const query = `${track.artist} ${track.name}`.trim();
-  const url = `https://itunes.apple.com/search?media=music&entity=song&limit=6&term=${encodeURIComponent(query)}`;
+  const url = `https://itunes.apple.com/search?media=music&entity=song&limit=25&term=${encodeURIComponent(query)}`;
 
   try {
     const res = await fetch(url);
@@ -60,21 +60,38 @@ export const resolvePreviewUrl = async (
     }
 
     const wantedTrack = normalize(track.name);
-    const wantedArtist = normalize(track.artist.split(",")[0] ?? "");
+    const wantedArtists = track.artist
+      .split(",")
+      .map(normalize)
+      .filter(Boolean);
+
+    const artistMatches = (candidateArtist: string) => {
+      if (wantedArtists.length === 0) return true;
+      const normArtist = normalize(candidateArtist);
+      if (!normArtist) return false;
+      return wantedArtists.some(
+        (artist) => normArtist.includes(artist) || artist.includes(normArtist),
+      );
+    };
+
+    const artistCandidates = candidates.filter((item) =>
+      artistMatches(item.artistName ?? ""),
+    );
 
     const best =
       (wantedTrack &&
-        candidates.find(
-          (item) =>
-            normalize(item.trackName ?? "") === wantedTrack &&
-            (!wantedArtist ||
-              normalize(item.artistName ?? "").includes(wantedArtist)),
+        artistCandidates.find(
+          (item) => normalize(item.trackName ?? "") === wantedTrack,
         )) ||
       (wantedTrack &&
-        candidates.find((item) =>
-          normalize(item.trackName ?? "").includes(wantedTrack),
-        )) ||
-      candidates[0];
+        artistCandidates.find((item) => {
+          const normTitle = normalize(item.trackName ?? "");
+          return (
+            normTitle.length > 0 &&
+            (normTitle.includes(wantedTrack) || wantedTrack.includes(normTitle))
+          );
+        })) ||
+      null;
 
     const found = best?.previewUrl ?? null;
     previewCache.set(track.id, found);
